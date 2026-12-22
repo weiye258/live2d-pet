@@ -1,0 +1,8 @@
+# 酒馆服务端插件运行后自动生成（含本机路径，不入库）
+live2d-pet-plugin/state.json
+live2d-pet-plugin/pet-server.log
+
+*.log
+node_modules/
+.DS_Store
+Thumbs.db

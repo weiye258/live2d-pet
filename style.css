@@ -1,0 +1,32 @@
+.live2d-pet-settings {
+    padding: 8px 10px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+.live2d-pet-title {
+    font-weight: 600;
+    font-size: 0.95em;
+    margin-bottom: 4px;
+}
+.live2d-pet-desc {
+    font-size: 0.82em;
+    opacity: 0.78;
+    line-height: 1.5;
+    margin: 2px 0 6px;
+}
+.live2d-pet-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0;
+    font-size: 0.85em;
+}
+.live2d-pet-row input.text_pole {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+}
+.live2d-pet-hint {
+    font-size: 0.78em;
+    opacity: 0.8;
+}
