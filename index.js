@@ -10,6 +10,27 @@ const MODULE = 'live2d-pet';
 const DEFAULT_BASE = 'http://127.0.0.1:8740';
 const PLUGIN_API = '/api/plugins/live2d-pet';
 const LIB_FILES = ['lib/live2d.min.js', 'lib/live2dcubismcore.min.js', 'lib/pixi.min.js', 'lib/index.min.js', 'lib/vrm/pair-actions.js', 'st-pet.js'];
+const CLICK_THROUGH_KEY = 'stpet_clickthrough'; // 与 st-pet.js 的 LS.clickThrough 共用（同源 localStorage）
+
+/* 角色穿透开关：开启后桌宠浮层不接鼠标/触摸，点击会落到后面的酒馆界面。
+   只能从这个设置面板（或清 localStorage）取消，所以两种模式的面板都必须有它。 */
+function bindClickThrough(container) {
+    const chk = container.querySelector('#live2d-pet-through');
+    if (!chk) return;
+    let cur = false;
+    try {
+        if (window.STPet && typeof window.STPet.getClickThrough === 'function') cur = !!window.STPet.getClickThrough();
+        else cur = localStorage.getItem(CLICK_THROUGH_KEY) === '1';
+    } catch (e) {}
+    chk.checked = cur;
+    chk.addEventListener('change', () => {
+        const v = !!chk.checked;
+        try { localStorage.setItem(CLICK_THROUGH_KEY, v ? '1' : '0'); } catch (e) {}
+        try {
+            if (window.STPet && typeof window.STPet.setClickThrough === 'function') window.STPet.setClickThrough(v, true);
+        } catch (e) {}
+    });
+}
 
 let pluginStatus = null; // null = 服务端插件不可用
 
@@ -156,9 +177,12 @@ function buildSettingsUi() {
                 '<span>启用桌宠（在酒馆页面上显示）</span></label>' +
                 '<div class="live2d-pet-row"><button id="live2d-pet-openpanel" class="menu_button">打开桌宠设置面板</button>' +
                 '<span class="live2d-pet-hint">齿轮在角色右上角</span></div>' +
+                '<label class="live2d-pet-row live2d-pet-switch"><input type="checkbox" id="live2d-pet-through">' +
+                '<span>角色穿透（点角色直接点到后面的酒馆界面；要恢复拖动就取消勾选）</span></label>' +
                 '<div id="live2d-pet-status" class="live2d-pet-hint"></div>' +
                 '<div class="live2d-pet-desc">桌宠服务地址 = 手动启动的桌宠服务。先在 Termux 运行 <code>cd ~/termun-pet &amp;&amp; node server.js</code>，这里填 <code>' + DEFAULT_BASE + '</code>（同一台手机用 127.0.0.1；桌宠在另一台机器上就填它的局域网 IP:8740），点「保存并连接」。请顺手把酒馆旧的 <code>Live2d</code> 扩展关掉，避免两个模型叠在一起。</div>';
             host.appendChild(div);
+            bindClickThrough(div);
 
             const $ = (id) => div.querySelector('#' + id);
             const baseInput = $('live2d-pet-base');
@@ -214,6 +238,8 @@ function buildSettingsUi() {
             '<span>启用桌宠（重启酒馆时自动拉起桌宠服务）</span></label>' +
             '<div class="live2d-pet-row"><button id="live2d-pet-openpanel" class="menu_button">打开桌宠设置面板</button>' +
             '<span class="live2d-pet-hint">齿轮在角色右上角</span></div>' +
+            '<label class="live2d-pet-row live2d-pet-switch"><input type="checkbox" id="live2d-pet-through">' +
+            '<span>角色穿透（点角色直接点到后面的酒馆界面；要恢复拖动就取消勾选）</span></label>' +
             '<div id="live2d-pet-status" class="live2d-pet-hint"></div>' +
             '<label class="live2d-pet-row"><span>桌宠目录</span>' +
             '<input id="live2d-pet-dir" class="text_pole" type="text" placeholder="留空自动查找" autocomplete="off"></label>' +
@@ -225,6 +251,7 @@ function buildSettingsUi() {
             '<label class="live2d-pet-row"><span>服务地址</span>' +
             '<input id="live2d-pet-base" class="text_pole" type="text" placeholder="' + DEFAULT_BASE + '" autocomplete="off"></label>';
         host.appendChild(div);
+        bindClickThrough(div);
 
         const $ = (id) => div.querySelector('#' + id);
         const chk = $('live2d-pet-enabled');
@@ -373,6 +400,10 @@ async function mountRuntime(ctx, base) {
             if (!c) return;
             getExtSettings(c).base = normBase(b);
             try { c.saveSettingsDebounced(); } catch (e) {}
+        },
+        onClickThrough: (v) => {
+            const el = document.querySelector('#live2d-pet-through');
+            if (el) el.checked = !!v;
         },
     });
 
